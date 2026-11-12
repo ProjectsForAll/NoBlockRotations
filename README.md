@@ -66,21 +66,24 @@ Each zip has `pack.mcmeta` at the archive root so Minecraft can import it direct
 ## Publishing to Modrinth
 `Publish-Modrinth.ps1` builds every pack (version from `pack.properties` plus the git short hash), then uploads one Modrinth version per Minecraft target (`loaders: ["minecraft"]`).
 
+The Modrinth project is [`noblockrotations`](https://modrinth.com/resourcepack/noblockrotations), project ID **`dLFXbj4G`**. That ID is the script's default `-ProjectId`.
+
 1. Create a PAT at [modrinth.com/settings/account](https://modrinth.com/settings/account)
 2. Enable **VERSION_CREATE** (missing scopes also return HTTP 401)
 3. Pass the raw `mrp_...` token — not `Bearer ...`
 
 ```powershell
 $env:MODRINTH_TOKEN = 'mrp_...'
-.\Publish-Modrinth.ps1 -Token $env:MODRINTH_TOKEN -ProjectId YOUR_PROJECT_ID_OR_SLUG
+.\Publish-Modrinth.ps1 -Token $env:MODRINTH_TOKEN
 ```
 
 Useful flags:
 
 ```powershell
-.\Publish-Modrinth.ps1 -Token $env:MODRINTH_TOKEN -ProjectId YOUR_ID -DryRun
-.\Publish-Modrinth.ps1 -Token $env:MODRINTH_TOKEN -ProjectId YOUR_ID -McVersion 1.21.10
-.\Publish-Modrinth.ps1 -Token $env:MODRINTH_TOKEN -ProjectId YOUR_ID -SkipBuild
+.\Publish-Modrinth.ps1 -Token $env:MODRINTH_TOKEN -DryRun
+.\Publish-Modrinth.ps1 -Token $env:MODRINTH_TOKEN -McVersion 26.3
+.\Publish-Modrinth.ps1 -Token $env:MODRINTH_TOKEN -SkipBuild
+.\Publish-Modrinth.ps1 -Token $env:MODRINTH_TOKEN -ProjectId OTHER_ID   # another project
 ```
 
 Zip / Modrinth naming for pack version `1.0.0` at commit `abc1234`:

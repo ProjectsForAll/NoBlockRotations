@@ -12,7 +12,7 @@
   Modrinth personal access token (VERSION_CREATE scope).
 
 .PARAMETER ProjectId
-  Modrinth project ID or slug.
+  Modrinth project ID or slug (default: dLFXbj4G, slug "noblockrotations").
 
 .PARAMETER VersionType
   release | beta | alpha (default: release).
@@ -30,18 +30,17 @@
   Upload a single Minecraft version only (e.g. 1.21.4).
 
 .EXAMPLE
-  .\Publish-Modrinth.ps1 -Token $env:MODRINTH_TOKEN -ProjectId AABBCCDD
+  .\Publish-Modrinth.ps1 -Token $env:MODRINTH_TOKEN
 
 .EXAMPLE
-  .\Publish-Modrinth.ps1 -Token $env:MODRINTH_TOKEN -ProjectId no-block-rotations -McVersion 1.21.10 -DryRun
+  .\Publish-Modrinth.ps1 -Token $env:MODRINTH_TOKEN -McVersion 26.3 -DryRun
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
     [string] $Token,
 
-    [Parameter(Mandatory = $true)]
-    [string] $ProjectId,
+    [string] $ProjectId = 'dLFXbj4G',
 
     [ValidateSet('release', 'beta', 'alpha')]
     [string] $VersionType = 'release',
