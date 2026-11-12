@@ -4,9 +4,9 @@
   Build NoBlockRotations packs and upload each Minecraft version to Modrinth.
 
 .DESCRIPTION
-  Uses the current git commit hash as the pack version. Builds
-  dist/NoBlockRotations-<mc>-<hash>.zip via Build-Packs.ps1, then creates one
-  Modrinth version per zip (loaders: minecraft).
+  Builds dist/NoBlockRotations-<mc>-<pack-version>-<git-hash>.zip via Build-Packs.ps1
+  (pack version from pack.properties), then creates one Modrinth version per zip
+  (loaders: minecraft) with version_number <mc>-<pack-version>-<git-hash>.
 
 .PARAMETER Token
   Modrinth personal access token (VERSION_CREATE scope).
@@ -21,7 +21,7 @@
   Changelog markdown for every uploaded version.
 
 .PARAMETER SkipBuild
-  Upload existing dist zips for this git hash without rebuilding.
+  Upload existing dist zips for this pack version and git hash without rebuilding.
 
 .PARAMETER DryRun
   Build (unless -SkipBuild) and print upload payloads; do not call the API.
@@ -125,22 +125,7 @@ Fix:
     return $user
 }
 
-function Get-GitPackVersion {
-    Push-Location $Root
-    try {
-        $hash = (git rev-parse --short HEAD 2>$null)
-        if (-not $hash) { throw 'Not a git repository (or git is unavailable).' }
-        $hash = $hash.Trim()
-        $dirty = (git status --porcelain 2>$null)
-        if ($dirty) {
-            Write-Warning 'Working tree is dirty; packing version will include .dirty suffix.'
-            return "$hash.dirty"
-        }
-        return $hash
-    } finally {
-        Pop-Location
-    }
-}
+. (Join-Path $Root 'PackInfo.ps1')
 
 function Get-ModrinthGameVersions {
     $response = Invoke-RestMethod -Method Get -Uri "$ApiBase/tag/game_version" -Headers @{
@@ -179,11 +164,11 @@ function Resolve-ModrinthGameVersions {
 function Get-ZipMcVersion {
     param(
         [string] $FileName,
-        [string] $PackVersion
+        [string] $BuildId
     )
 
-    # NoBlockRotations-<mc>-<packVersion>.zip
-    $escaped = [regex]::Escape($PackVersion)
+    # NoBlockRotations-<mc>-<packVersion>-<gitHash>.zip; BuildId is "<packVersion>-<gitHash>".
+    $escaped = [regex]::Escape($BuildId)
     if ($FileName -match "^NoBlockRotations-(.+)-$escaped\.zip$") {
         return $Matches[1]
     }
@@ -204,16 +189,16 @@ function Publish-PackVersion {
     param(
         [string] $ZipPath,
         [string] $Mc,
-        [string] $PackVersion,
+        [string] $BuildId,
         [string[]] $GameVersions,
         [bool] $Featured,
         [string] $AuthToken
     )
 
     $fileName = Split-Path -Leaf $ZipPath
-    # Keep version_number unique per MC target while anchoring on the git hash.
-    $versionNumber = "$PackVersion+$Mc"
-    $name = "NoBlockRotations $Mc ($PackVersion)"
+    # <mc>-<packVersion>-<gitHash>: unique per Minecraft target and per commit.
+    $versionNumber = "$Mc-$BuildId"
+    $name = "NoBlockRotations $versionNumber"
 
     $data = @{
         name           = $name
@@ -303,8 +288,10 @@ if ($Token -notmatch '^(?i)mrp_') {
     Write-Warning "Token does not start with 'mrp_'. Modrinth personal access tokens usually look like mrp_...."
 }
 
-$packVersion = Get-GitPackVersion
-Write-Host "Pack version (git): $packVersion"
+$packVersion = Get-PackVersion -Root $Root
+$gitHash = Get-GitHash -Root $Root
+$buildId = "$packVersion-$gitHash"
+Write-Host "Pack version: $packVersion (git $gitHash)"
 Write-Host "Project: $ProjectId"
 if ($DryRun) {
     Write-Host 'Dry run enabled - no uploads will be sent.'
@@ -316,6 +303,7 @@ if ($DryRun) {
 if (-not $SkipBuild) {
     $buildArgs = @{
         PackVersion = $packVersion
+        GitHash     = $gitHash
     }
     if ($McVersion) { $buildArgs['McVersion'] = $McVersion }
     Write-Host "Building packs..."
@@ -329,21 +317,21 @@ if (-not (Test-Path $DistDir)) {
 }
 
 $zips = @(
-    Get-ChildItem -LiteralPath $DistDir -Filter "NoBlockRotations-*-$packVersion.zip" -File |
+    Get-ChildItem -LiteralPath $DistDir -Filter "NoBlockRotations-*-$buildId.zip" -File |
         Sort-Object Name
 )
 if ($McVersion) {
-    $zips = @($zips | Where-Object { (Get-ZipMcVersion -FileName $_.Name -PackVersion $packVersion) -eq $McVersion })
+    $zips = @($zips | Where-Object { (Get-ZipMcVersion -FileName $_.Name -BuildId $buildId) -eq $McVersion })
 }
 if ($zips.Count -eq 0) {
-    throw "No zips found in dist/ for pack version '$packVersion'."
+    throw "No zips found in dist/ for build '$buildId'."
 }
 
 $availableGameVersions = Get-ModrinthGameVersions
-$newestMc = Get-ZipMcVersion -FileName $zips[-1].Name -PackVersion $packVersion
+$newestMc = Get-ZipMcVersion -FileName $zips[-1].Name -BuildId $buildId
 
 foreach ($zip in $zips) {
-    $mc = Get-ZipMcVersion -FileName $zip.Name -PackVersion $packVersion
+    $mc = Get-ZipMcVersion -FileName $zip.Name -BuildId $buildId
     if (-not $mc) {
         Write-Warning "Skipping unrecognized zip name: $($zip.Name)"
         continue
@@ -355,10 +343,10 @@ foreach ($zip in $zips) {
     Publish-PackVersion `
         -ZipPath $zip.FullName `
         -Mc $mc `
-        -PackVersion $packVersion `
+        -BuildId $buildId `
         -GameVersions $gameVersions `
         -Featured $featured `
         -AuthToken $Token
 }
 
-Write-Host "Finished. Uploaded $($zips.Count) version(s) for pack $packVersion."
+Write-Host "Finished. Uploaded $($zips.Count) version(s) for build $buildId."

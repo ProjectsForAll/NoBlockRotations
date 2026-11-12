@@ -5,21 +5,35 @@
 
 .DESCRIPTION
   Writes packs/<mc-version>/ with era-correct blockstates + pack.mcmeta, then creates
-  dist/NoBlockRotations-<mc-version>-<pack-version>.zip with pack.mcmeta at the zip root
-  (required for Minecraft resource pack import).
+  dist/NoBlockRotations-<mc-version>-<pack-version>-<git-hash>.zip with pack.mcmeta at
+  the zip root (required for Minecraft resource pack import). The pack version is read
+  from pack.properties; the hash is the short git commit hash.
 
 .PARAMETER PackVersion
-  Override the pack version from ./VERSION (e.g. 1.0.0).
+  Override the pack version from pack.properties (e.g. 1.0.1).
+
+.PARAMETER GitHash
+  Override the git hash part of the file name (default: current short commit hash).
 
 .PARAMETER SkipZip
   Only regenerate packs/, do not write dist/*.zip.
 
 .PARAMETER McVersion
   Build a single Minecraft version (e.g. 1.21.4). Default: all.
+
+.EXAMPLE
+  .\Build-Packs.ps1
+
+.EXAMPLE
+  .\Build-Packs.ps1 -McVersion 26.3
+
+.EXAMPLE
+  .\Build-Packs.ps1 -PackVersion 1.0.1 -SkipZip
 #>
 [CmdletBinding()]
 param(
     [string] $PackVersion,
+    [string] $GitHash,
     [switch] $SkipZip,
     [string] $McVersion
 )
@@ -31,12 +45,11 @@ $Root = $PSScriptRoot
 $PacksDir = Join-Path $Root 'packs'
 $DistDir = Join-Path $Root 'dist'
 $PackPng = Join-Path $Root 'pack.png'
-$VersionFile = Join-Path $Root 'VERSION'
 
-if (-not $PackVersion) {
-    if (-not (Test-Path $VersionFile)) { throw "VERSION file missing at $VersionFile" }
-    $PackVersion = (Get-Content -LiteralPath $VersionFile -Raw).Trim()
-}
+. (Join-Path $Root 'PackInfo.ps1')
+
+if (-not $PackVersion) { $PackVersion = Get-PackVersion -Root $Root }
+if (-not $GitHash) { $GitHash = Get-GitHash -Root $Root }
 if (-not (Test-Path $PackPng)) { throw "pack.png missing at $PackPng" }
 
 # ---------------------------------------------------------------------------
@@ -75,14 +88,16 @@ $Versions = @(
     @{ Mc = '1.21.6'; Format = 63; Era = 'flat'; ModelStyle = 'namespaced'; Path = $true; Concrete = $true; PathName = 'dirt_path' }
     @{ Mc = '1.21.7'; Format = 64; Era = 'flat'; ModelStyle = 'namespaced'; Path = $true; Concrete = $true; PathName = 'dirt_path' }
     @{ Mc = '1.21.8'; Format = 64; Era = 'flat'; ModelStyle = 'namespaced'; Path = $true; Concrete = $true; PathName = 'dirt_path' }
-    @{ Mc = '1.21.9'; Format = 69.0; Era = 'flat'; ModelStyle = 'namespaced'; Path = $true; Concrete = $true; PathName = 'dirt_path'; NewMeta = $true }
-    @{ Mc = '1.21.10'; Format = 69.0; Era = 'flat'; ModelStyle = 'namespaced'; Path = $true; Concrete = $true; PathName = 'dirt_path'; NewMeta = $true }
-    @{ Mc = '1.21.11'; Format = 75.0; Era = 'flat'; ModelStyle = 'namespaced'; Path = $true; Concrete = $true; PathName = 'dirt_path'; NewMeta = $true }
-    @{ Mc = '26.1'; Format = 84.0; Era = 'flat'; ModelStyle = 'namespaced'; Path = $true; Concrete = $true; PathName = 'dirt_path'; NewMeta = $true }
-    @{ Mc = '26.1.1'; Format = 84.0; Era = 'flat'; ModelStyle = 'namespaced'; Path = $true; Concrete = $true; PathName = 'dirt_path'; NewMeta = $true }
-    @{ Mc = '26.1.2'; Format = 84.0; Era = 'flat'; ModelStyle = 'namespaced'; Path = $true; Concrete = $true; PathName = 'dirt_path'; NewMeta = $true }
-    @{ Mc = '26.2'; Format = 88.0; Era = 'flat'; ModelStyle = 'namespaced'; Path = $true; Concrete = $true; PathName = 'dirt_path'; NewMeta = $true }
-    @{ Mc = '26.3'; Format = 93.0; Era = 'flat'; ModelStyle = 'namespaced'; Path = $true; Concrete = $true; PathName = 'dirt_path'; NewMeta = $true }
+    # Format here is the resource pack major version; see New-PackMcmeta.
+    @{ Mc = '1.21.9'; Format = 69; Era = 'flat'; ModelStyle = 'namespaced'; Path = $true; Concrete = $true; PathName = 'dirt_path'; NewMeta = $true }
+    @{ Mc = '1.21.10'; Format = 69; Era = 'flat'; ModelStyle = 'namespaced'; Path = $true; Concrete = $true; PathName = 'dirt_path'; NewMeta = $true }
+    @{ Mc = '1.21.11'; Format = 75; Era = 'flat'; ModelStyle = 'namespaced'; Path = $true; Concrete = $true; PathName = 'dirt_path'; NewMeta = $true }
+    @{ Mc = '26.1'; Format = 84; Era = 'flat'; ModelStyle = 'namespaced'; Path = $true; Concrete = $true; PathName = 'dirt_path'; NewMeta = $true }
+    @{ Mc = '26.1.1'; Format = 84; Era = 'flat'; ModelStyle = 'namespaced'; Path = $true; Concrete = $true; PathName = 'dirt_path'; NewMeta = $true }
+    @{ Mc = '26.1.2'; Format = 84; Era = 'flat'; ModelStyle = 'namespaced'; Path = $true; Concrete = $true; PathName = 'dirt_path'; NewMeta = $true }
+    @{ Mc = '26.2'; Format = 88; Era = 'flat'; ModelStyle = 'namespaced'; Path = $true; Concrete = $true; PathName = 'dirt_path'; NewMeta = $true }
+    # 26.3 ships resource pack format 97.1.
+    @{ Mc = '26.3'; Format = 97; Era = 'flat'; ModelStyle = 'namespaced'; Path = $true; Concrete = $true; PathName = 'dirt_path'; NewMeta = $true }
 )
 
 $ConcreteColors = @(
@@ -197,13 +212,10 @@ function New-PackMcmeta {
     )
     $desc = "NoBlockRotations for Minecraft $Mc - base coordinates leaked no more!"
     if ($NewMeta) {
-        # 1.21.9+ / format 65+: min_format + max_format
-        $fmtJson = if ($Format -is [double] -or ("$Format" -match '\.')) {
-            # Keep major.minor as JSON number (e.g. 69.0)
-            '{0:0.0}' -f [double]$Format
-        } else {
-            "$Format"
-        }
+        # 1.21.9+ / format 65+: min_format + max_format. These accept an integer or a
+        # [major, minor] array, never a float. A bare integer min means <major>.0 and a
+        # bare integer max means any <major>.x, so one integer covers the whole major.
+        $fmtJson = "$([int]$Format)"
         return $(@"
 {
   "pack": {
@@ -370,7 +382,7 @@ if ($McVersion) {
     }
 }
 
-Write-Host "Building NoBlockRotations v$PackVersion for $($targets.Count) Minecraft version(s)..."
+Write-Host "Building NoBlockRotations $PackVersion-$GitHash for $($targets.Count) Minecraft version(s)..."
 
 if (-not (Test-Path $PacksDir)) {
     New-Item -ItemType Directory -Path $PacksDir -Force | Out-Null
@@ -390,7 +402,7 @@ if (-not $SkipZip) {
 
     # Remove stale zips for versions we just built
     foreach ($b in $built) {
-        $zipName = "NoBlockRotations-$($b.Mc)-$PackVersion.zip"
+        $zipName = "NoBlockRotations-$($b.Mc)-$PackVersion-$GitHash.zip"
         $zipPath = Join-Path $DistDir $zipName
         Write-Host "  zip  $zipName"
         Compress-PackZip -PackRoot $b.Path -ZipPath $zipPath

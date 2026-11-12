@@ -28,10 +28,10 @@ Separate packs are generated for Java Edition **1.8 through 26.3**, each with th
 Zip naming:
 
 ```text
-NoBlockRotations-<mc-version>-<pack-version>.zip
+NoBlockRotations-<mc-version>-<pack-version>-<git-hash>.zip
 ```
 
-Example: `NoBlockRotations-1.21.10-1.0.0.zip`
+Example: `NoBlockRotations-26.3-1.0.0-abc1234.zip`. A `-dirty` suffix on the hash means the build had uncommitted changes.
 
 ## How do I use this?
 1. Download the zip for your Minecraft version from the [**Releases**](https://github.com/ProjectsForAll/NoBlockRotations/releases/latest).
@@ -42,7 +42,7 @@ Example: `NoBlockRotations-1.21.10-1.0.0.zip`
 6. Click "Done".
 
 ## Building packs locally
-Pack version is stored in `VERSION`. Icon is `pack.png`. Per-version sources and zips are generated (not hand-edited).
+Pack version is the `version` entry in `pack.properties`; the git short hash is appended automatically. Icon is `pack.png`. Per-version sources and zips are generated (not hand-edited).
 
 ```powershell
 .\Build-Packs.ps1
@@ -50,21 +50,21 @@ Pack version is stored in `VERSION`. Icon is `pack.png`. Per-version sources and
 
 This regenerates:
 - `packs/<mc-version>/` — unpacked pack per Minecraft version
-- `dist/NoBlockRotations-<mc-version>-<pack-version>.zip` — import-ready zips
+- `dist/NoBlockRotations-<mc-version>-<pack-version>-<git-hash>.zip` — import-ready zips
 - `NoBlockRotations/` — convenience copy of the newest version in the matrix
 
 Useful flags:
 
 ```powershell
 .\Build-Packs.ps1 -McVersion 1.21.4          # one version only
-.\Build-Packs.ps1 -PackVersion 1.0.1         # override VERSION
+.\Build-Packs.ps1 -PackVersion 1.0.1         # override pack.properties
 .\Build-Packs.ps1 -SkipZip                   # regenerate packs/ only
 ```
 
 Each zip has `pack.mcmeta` at the archive root so Minecraft can import it directly.
 
 ## Publishing to Modrinth
-`Publish-Modrinth.ps1` builds every pack using the current **git short hash** as the pack version, then uploads one Modrinth version per Minecraft target (`loaders: ["minecraft"]`).
+`Publish-Modrinth.ps1` builds every pack (version from `pack.properties` plus the git short hash), then uploads one Modrinth version per Minecraft target (`loaders: ["minecraft"]`).
 
 1. Create a PAT at [modrinth.com/settings/account](https://modrinth.com/settings/account)
 2. Enable **VERSION_CREATE** (missing scopes also return HTTP 401)
@@ -83,10 +83,10 @@ Useful flags:
 .\Publish-Modrinth.ps1 -Token $env:MODRINTH_TOKEN -ProjectId YOUR_ID -SkipBuild
 ```
 
-Zip / Modrinth naming for commit `abc1234`:
+Zip / Modrinth naming for pack version `1.0.0` at commit `abc1234`:
 
-- File: `NoBlockRotations-1.21.10-abc1234.zip`
-- Modrinth `version_number`: `abc1234+1.21.10`
+- File: `NoBlockRotations-26.3-1.0.0-abc1234.zip`
+- Modrinth `version_number`: `26.3-1.0.0-abc1234`
 
 ## Helpful Tips
 * You can test the pack in a singleplayer world by placing a bunch of bedrock. If they have a distinct pattern, it is working. If it looks like some of them are rotated, it is not working.
