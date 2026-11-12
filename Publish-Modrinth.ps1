@@ -178,6 +178,10 @@ function Get-ZipMcVersion {
 function ConvertTo-ModrinthJson {
     param([hashtable] $Data)
 
+    # PowerShell 6+ serializes typed arrays faithfully and has no System.Web.Extensions.
+    if ($PSVersionTable.PSVersion.Major -ge 6) {
+        return ConvertTo-Json -InputObject $Data -Depth 5 -Compress
+    }
     # Windows PowerShell 5.1's ConvertTo-Json collapses single-element arrays.
     Add-Type -AssemblyName System.Web.Extensions
     $serializer = New-Object System.Web.Script.Serialization.JavaScriptSerializer
