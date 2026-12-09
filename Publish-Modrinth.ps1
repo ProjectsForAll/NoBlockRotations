@@ -299,6 +299,11 @@ Write-Host "Project: $ProjectId"
 if ($DryRun) {
     Write-Host 'Dry run enabled - no uploads will be sent.'
 } else {
+    # Only builds of a committed tree are released, so every Modrinth version
+    # maps to an exact commit.
+    if ($gitHash -like '*-dirty') {
+        throw 'Working tree has uncommitted changes; commit them before publishing. (git status --short lists them.)'
+    }
     # Fail fast on bad/insufficient tokens before spending time building.
     [void](Test-ModrinthAuth -AuthToken $Token)
 }

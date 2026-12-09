@@ -245,6 +245,9 @@ function Write-Utf8NoBom {
     if (-not (Test-Path $dir)) {
         New-Item -ItemType Directory -Path $dir -Force | Out-Null
     }
+    # Output is always LF, whatever line endings this script was checked out
+    # with, so rebuilding the tracked NoBlockRotations/ copy leaves git clean.
+    $Content = $Content -replace "`r`n", "`n"
     $utf8 = New-Object System.Text.UTF8Encoding $false
     [System.IO.File]::WriteAllText($Path, $Content, $utf8)
 }
