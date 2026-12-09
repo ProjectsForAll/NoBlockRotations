@@ -98,6 +98,7 @@ $Versions = @(
     @{ Mc = '26.2'; Format = 88; Era = 'flat'; ModelStyle = 'namespaced'; Path = $true; Concrete = $true; PathName = 'dirt_path'; NewMeta = $true }
     # 26.3 ships resource pack format 97.1.
     @{ Mc = '26.3'; Format = 97; Era = 'flat'; ModelStyle = 'namespaced'; Path = $true; Concrete = $true; PathName = 'dirt_path'; NewMeta = $true }
+    @{ Mc = '26.4'; Format = 104; Era = 'flat'; ModelStyle = 'namespaced'; Path = $true; Concrete = $true; PathName = 'dirt_path'; NewMeta = $true }
 )
 
 $ConcreteColors = @(
