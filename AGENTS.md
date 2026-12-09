@@ -27,6 +27,11 @@ can't leak base coordinates). One pack is generated per Minecraft version.
 - The pack version is `version=` in `pack.properties`. The hash is the short
   commit hash, with a `-dirty` suffix if the working tree has uncommitted
   changes. Commit before building a release.
+- **Only clean versions are published.** `Publish-Modrinth.ps1` refuses to
+  upload a `-dirty` build (dry runs still work). Never upload one by other
+  means; commit first.
+- `.gitattributes` keeps every text file LF and the build writes LF, so a
+  rebuild of the tracked `NoBlockRotations/` copy does not dirty the tree.
 - `PackInfo.ps1` holds the shared version/hash helpers (dot-sourced by both
   scripts).
 
