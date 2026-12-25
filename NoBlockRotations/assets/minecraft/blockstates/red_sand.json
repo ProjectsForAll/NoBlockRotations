@@ -1,18 +1,1 @@
-{
-  "variants": {
-    "": [
-      {
-        "model": "minecraft:block/red_sand"
-      },
-      {
-        "model": "minecraft:block/red_sand"
-      },
-      {
-        "model": "minecraft:block/red_sand"
-      },
-      {
-        "model": "minecraft:block/red_sand"
-      }
-    ]
-  }
-}
+{"variants":{"":{"model":"minecraft:block/red_sand"}}}

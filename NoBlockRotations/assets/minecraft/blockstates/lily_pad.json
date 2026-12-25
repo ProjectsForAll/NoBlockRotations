@@ -1,18 +1,1 @@
-{
-  "variants": {
-    "": [
-      {
-        "model": "minecraft:block/lily_pad"
-      },
-      {
-        "model": "minecraft:block/lily_pad"
-      },
-      {
-        "model": "minecraft:block/lily_pad"
-      },
-      {
-        "model": "minecraft:block/lily_pad"
-      }
-    ]
-  }
-}
+{"variants":{"":{"model":"minecraft:block/lily_pad"}}}

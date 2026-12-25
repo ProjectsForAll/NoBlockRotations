@@ -11,16 +11,32 @@ It replaces the block rotation textures with non-rotated versions, thus getting 
 Well, block rotations are not tied to the seed, but the actual coordinates of the blocks. This means that if someone can see a screenshot of your base or a stream or video of your base, they can figure out the coordinates of your base just by looking at specific blocks that have rotations.
 
 ## Which blocks have rotations?
+- Bamboo (1.14+)
 - Bedrock
-- Concrete Powder (1.12+)
+- Chorus Plant (1.9+)
+- Concrete Powder (All 16 Colors) (1.12+)
+- Deepslate (1.17+)
 - Dirt
-- Dirt Path / Grass Path (1.9+)
+- Dirt Path / Grass Path (1.14+)
+- Fire (1.9+)
 - Grass Block
+- Infested Deepslate (1.17+)
+- Infested Stone (1.14+)
 - Lily Pad
-- Mycelium
-- Podzol
+- Mycelium (1.14+)
+- Netherrack
+- Podzol (1.14+)
+- Rooted Dirt (1.17+)
 - Sand (Including Red Sand)
+- Sculk (1.19+)
+- Sea Pickle (1.13+)
+- Soul Fire (1.16+)
 - Stone
+- Turtle Egg (1.13+)
+- Structure Void (1.10 only)
+- TNT (1.8 only)
+
+A version in brackets is the first one where that block has random rotations or models.
 
 ## Supported Minecraft versions
 Separate packs are generated for Java Edition **1.8 through 26.4**, each with the correct `pack_format` / `min_format`+`max_format` and era-appropriate block names (e.g. `grass` vs `grass_block`, `grass_path` vs `dirt_path`).
@@ -42,7 +58,7 @@ Example: `NoBlockRotations-26.4-1.0.0-abc1234.zip`. A `-dirty` suffix on the has
 6. Click "Done".
 
 ## Building packs locally
-Pack version is the `version` entry in `pack.properties`; the git short hash is appended automatically. Icon is `pack.png`. Per-version sources and zips are generated (not hand-edited).
+Pack version is the `version` entry in `pack.properties`; the git short hash is appended automatically. Icon is `pack.png`. Per-version sources and zips are generated (not hand-edited) from the fixed blockstates in `blockstates/`.
 
 ```powershell
 .\Build-Packs.ps1
@@ -60,6 +76,8 @@ Useful flags:
 .\Build-Packs.ps1 -PackVersion 1.0.1         # override pack.properties
 .\Build-Packs.ps1 -SkipZip                   # regenerate packs/ only
 ```
+
+`Update-Blockstates.ps1` (or `.bat`) regenerates `blockstates/` from the vanilla client jars. Run it after adding a Minecraft version.
 
 Each zip has `pack.mcmeta` at the archive root so Minecraft can import it directly.
 

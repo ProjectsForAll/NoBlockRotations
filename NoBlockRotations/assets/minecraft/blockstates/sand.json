@@ -1,18 +1,1 @@
-{
-  "variants": {
-    "": [
-      {
-        "model": "minecraft:block/sand"
-      },
-      {
-        "model": "minecraft:block/sand"
-      },
-      {
-        "model": "minecraft:block/sand"
-      },
-      {
-        "model": "minecraft:block/sand"
-      }
-    ]
-  }
-}
+{"variants":{"":{"model":"minecraft:block/sand"}}}

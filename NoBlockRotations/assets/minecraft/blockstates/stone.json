@@ -1,18 +1,1 @@
-{
-  "variants": {
-    "": [
-      {
-        "model": "minecraft:block/stone"
-      },
-      {
-        "model": "minecraft:block/stone_mirrored"
-      },
-      {
-        "model": "minecraft:block/stone"
-      },
-      {
-        "model": "minecraft:block/stone_mirrored"
-      }
-    ]
-  }
-}
+{"variants":{"":{"model":"minecraft:block/stone"}}}

@@ -1,18 +1,1 @@
-{
-  "variants": {
-    "": [
-      {
-        "model": "minecraft:block/dirt"
-      },
-      {
-        "model": "minecraft:block/dirt"
-      },
-      {
-        "model": "minecraft:block/dirt"
-      },
-      {
-        "model": "minecraft:block/dirt"
-      }
-    ]
-  }
-}
+{"variants":{"":{"model":"minecraft:block/dirt"}}}
