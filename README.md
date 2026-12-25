@@ -39,7 +39,7 @@ Well, block rotations are not tied to the seed, but the actual coordinates of th
 A version in brackets is the first one where that block has random rotations or models.
 
 ## Supported Minecraft versions
-Separate packs are generated for Java Edition **1.8 through 26.4**, each with the correct `pack_format` / `min_format`+`max_format` and era-appropriate block names (e.g. `grass` vs `grass_block`, `grass_path` vs `dirt_path`).
+Separate packs are generated for Java Edition **1.8 through 26.4.1**, each with the correct `pack_format` / `min_format`+`max_format` and era-appropriate block names (e.g. `grass` vs `grass_block`, `grass_path` vs `dirt_path`).
 
 Zip naming:
 
@@ -47,7 +47,7 @@ Zip naming:
 NoBlockRotations-<mc-version>-<pack-version>-<git-hash>.zip
 ```
 
-Example: `NoBlockRotations-26.4-1.0.0-abc1234.zip`. A `-dirty` suffix on the hash means the build had uncommitted changes.
+Example: `NoBlockRotations-26.4.1-1.0.0-abc1234.zip`. A `-dirty` suffix on the hash means the build had uncommitted changes.
 
 ## How do I use this?
 1. Download the zip for your Minecraft version from the [**Releases**](https://github.com/ProjectsForAll/NoBlockRotations/releases/latest).
@@ -99,15 +99,15 @@ Useful flags:
 
 ```powershell
 .\Publish-Modrinth.ps1 -Token $env:MODRINTH_TOKEN -DryRun
-.\Publish-Modrinth.ps1 -Token $env:MODRINTH_TOKEN -McVersion 26.4
+.\Publish-Modrinth.ps1 -Token $env:MODRINTH_TOKEN -McVersion 26.4.1
 .\Publish-Modrinth.ps1 -Token $env:MODRINTH_TOKEN -SkipBuild
 .\Publish-Modrinth.ps1 -Token $env:MODRINTH_TOKEN -ProjectId OTHER_ID   # another project
 ```
 
 Zip / Modrinth naming for pack version `1.0.0` at commit `abc1234`:
 
-- File: `NoBlockRotations-26.4-1.0.0-abc1234.zip`
-- Modrinth `version_number`: `26.4-1.0.0-abc1234`
+- File: `NoBlockRotations-26.4.1-1.0.0-abc1234.zip`
+- Modrinth `version_number`: `26.4.1-1.0.0-abc1234`
 
 ## Helpful Tips
 * You can test the pack in a singleplayer world by placing a bunch of bedrock. If they have a distinct pattern, it is working. If it looks like some of them are rotated, it is not working.

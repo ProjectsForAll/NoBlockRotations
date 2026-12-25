@@ -98,6 +98,7 @@ function Get-McVersions {
         # 26.3 ships resource pack format 97.1.
         @{ Mc = '26.3'; Format = 97; NewMeta = $true }
         @{ Mc = '26.4'; Format = 104; NewMeta = $true }
+        @{ Mc = '26.4.1'; Format = 104; NewMeta = $true }
     )
 }
 
